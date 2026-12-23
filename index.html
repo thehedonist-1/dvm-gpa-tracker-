@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UVAS DVM 1st Semester Study & Marks Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans fallback for DejaVu Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"DejaVu Sans"', '"Bitstream Vera Sans"', '"Noto Sans"', 'Verdana', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#040406',
+              900: '#09090d',
+              850: '#0f1016',
+              800: '#161821'
+            }
+          },
+          boxShadow: {
+            'modern': '0 1px 2px 0 rgba(0, 0, 0, 0.05), 0 8px 24px -6px rgba(0, 0, 0, 0.08)',
+            'modern-dark': '0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px -8px rgba(0, 0, 0, 0.85)'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-zinc-100 text-zinc-900 dark:bg-[#040406] dark:text-zinc-100 font-sans antialiased tabular-nums selection:bg-emerald-500 selection:text-black transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Ambient Top Radial Backdrop -->
+  <div class="fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(16,185,129,0.14),rgba(255,255,255,0))] pointer-events-none -z-10"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Modern Glass-Obsidian Header -->
+  <header class="bg-white/90 dark:bg-[#040406]/85 backdrop-blur-xl border-b border-zinc-200 dark:border-white/[0.08] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3.5">
+        <div class="relative w-10 h-10 rounded-md bg-gradient-to-br from-emerald-500/20 to-teal-500/5 border border-emerald-500/40 flex items-center justify-center">
+          <i class="fa-solid fa-stethoscope text-base text-emerald-500 dark:text-emerald-400"></i>
+          <span class="absolute -top-1 -right-1 w-2 h-2 rounded-sm bg-emerald-400"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight uppercase text-zinc-900 dark:text-white">UVAS DVM Academic OS</h1>
+            <span class="text-[10px] font-bold uppercase tracking-widest bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-sm">
+              Sem I • 2026
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 tracking-wide">University of Veterinary & Animal Sciences, Lahore • GPA & Performance Engine</p>
+        </div>
+      </div>
+
+      <!-- Toolbar Actions -->
+      <div class="flex items-center gap-2">
+        <button id="btn-export" class="px-3 py-1.5 text-xs font-semibold tracking-wide bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-zinc-800 dark:text-zinc-200 rounded-md border border-zinc-300 dark:border-white/[0.1] transition flex items-center gap-2" title="Copy Summary Report">
+          <i class="fa-solid fa-arrow-up-right-from-square text-amber-500 dark:text-amber-400 text-[11px]"></i>
+          <span class="hidden sm:inline">Export Report</span>
+        </button>
+        <button id="btn-reset-demo" class="px-3 py-1.5 text-xs font-semibold tracking-wide bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-zinc-800 dark:text-zinc-200 rounded-md border border-zinc-300 dark:border-white/[0.1] transition flex items-center gap-2" title="Preview with Sample Data">
+          <i class="fa-solid fa-wand-magic-sparkles text-emerald-600 dark:text-emerald-400 text-[11px]"></i>
+          <span class="hidden sm:inline">Sample Preview</span>
+        </button>
+        <button id="btn-theme" class="w-8 h-8 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-amber-500 dark:text-amber-300 border border-zinc-300 dark:border-white/[0.1] flex items-center justify-center transition" aria-label="Toggle Theme">
+          <i id="theme-icon" class="fa-solid fa-sun text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Student Dossier / Credentials Bar (Blank for Student Entry) -->
+    <section class="bg-white dark:bg-[#09090d] rounded-md p-4 sm:p-5 shadow-modern dark:shadow-modern-dark border border-zinc-200 dark:border-white/[0.08]">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-zinc-100 dark:border-white/[0.06]">
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-4 bg-emerald-500 rounded-sm"></span>
+          <h2 class="text-xs font-bold uppercase tracking-widest text-zinc-800 dark:text-zinc-200">Student Academic Dossier</h2>
+        </div>
+        <span class="text-[11px] text-zinc-500 dark:text-zinc-500">Fill in your UVAS credentials to generate your personalized semester transcript</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div>
+          <label for="student-name" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mb-1.5">Student Full Name</label>
+          <input id="student-name" type="text" placeholder="Enter your full name" class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+        </div>
+        <div>
+          <label for="student-reg" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mb-1.5">UVAS Registration / Roll No.</label>
+          <input id="student-reg" type="text" placeholder="e.g., 2026-VA-000" class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+        </div>
+        <div>
+          <label for="student-session" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mb-1.5">Academic Session</label>
+          <input id="student-session" type="text" placeholder="e.g., Fall 2026" class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+        </div>
+        <div>
+          <label for="student-section" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mb-1.5">Class / Section</label>
+          <input id="student-section" type="text" placeholder="e.g., DVM 1st Sem - Sec A" class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+        </div>
+      </div>
+    </section>
+
+    <!-- Modern Telemetry KPI Grid -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Overall Percentage -->
+      <div class="relative overflow-hidden bg-white dark:bg-[#09090d] rounded-md p-4 sm:p-5 shadow-modern dark:shadow-modern-dark border border-zinc-200 dark:border-white/[0.08] hover:border-emerald-500/40 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">Cumulative Aggregate</span>
+          <span class="w-7 h-7 rounded-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-chart-simple"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline justify-between gap-2">
+            <span id="kpi-percentage" class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">0.0%</span>
+            <span id="kpi-marks-ratio" class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">(0 / 0 pts)</span>
+          </div>
+          <div class="w-full bg-zinc-200 dark:bg-white/[0.06] h-1.5 rounded-sm mt-3 overflow-hidden">
+            <div id="kpi-progress-bar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Projected SGPA -->
+      <div class="relative overflow-hidden bg-white dark:bg-[#09090d] rounded-md p-4 sm:p-5 shadow-modern dark:shadow-modern-dark border border-zinc-200 dark:border-white/[0.08] hover:border-amber-500/40 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">Calculated SGPA</span>
+          <span class="w-7 h-7 rounded-sm bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-award"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline gap-2">
+            <span id="kpi-sgpa" class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">0.00</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">/ 4.00 Scale</span>
+          </div>
+          <p id="kpi-standing" class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-2.5">
+            Enter marks below to calculate GPA
+          </p>
+        </div>
+      </div>
+
+      <!-- UVAS Semester Timeline Week -->
+      <div class="relative overflow-hidden bg-white dark:bg-[#09090d] rounded-md p-4 sm:p-5 shadow-modern dark:shadow-modern-dark border border-zinc-200 dark:border-white/[0.08] hover:border-sky-500/40 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">UVAS Timeline</span>
+          <span class="w-7 h-7 rounded-sm bg-sky-500/10 border border-sky-500/30 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-calendar-day"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="kpi-week-label" class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Week 1</span>
+            <span id="kpi-phase-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-sky-500/10 text-sky-700 border border-sky-500/30 dark:text-sky-300">Teaching Phase I</span>
+          </div>
+          <p id="kpi-milestone-hint" class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-2.5 truncate">Registration & Intro Lectures</p>
+        </div>
+      </div>
+
+      <!-- Credit Hours & Daily Logs -->
+      <div class="relative overflow-hidden bg-white dark:bg-[#09090d] rounded-md p-4 sm:p-5 shadow-modern dark:shadow-modern-dark border border-zinc-200 dark:border-white/[0.08] hover:border-violet-500/40 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">Semester Load</span>
+          <span class="w-7 h-7 rounded-sm bg-violet-500/10 border border-violet-500/30 text-violet-600 dark:text-violet-400 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-layer-group"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline gap-2">
+            <span id="kpi-credits" class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">18</span>
+            <span id="kpi-marks-total-label" class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Credit Hours (360 Marks)</span>
+          </div>
+          <p id="kpi-logs-count" class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-2.5">0 daily assessment entries logged</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- UVAS 20-Week Academic Schedule Ribbon -->
+    <section class="bg-white dark:bg-[#09090d] rounded-md p-5 shadow-modern dark:shadow-modern-dark border border-zinc-200 dark:border-white/[0.08]">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-100 dark:border-white/[0.06]">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-sm bg-emerald-500"></span>
+            <h2 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-zinc-900 dark:text-white">
+              UVAS 1st Semester 20-Week Academic Schedule
+            </h2>
+          </div>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            16 Instructional Weeks • Mid-Term Examinations (Week 9) • Practicals & Final Theory (Weeks 17–19) • Result (Week 20)
+          </p>
+        </div>
+
+        <!-- Week Selector Control -->
+        <div class="flex items-center gap-3 bg-zinc-100 dark:bg-[#040406] px-3 py-1.5 rounded-md border border-zinc-200 dark:border-white/[0.08]">
+          <label for="week-slider" class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 whitespace-nowrap">Active Week</label>
+          <input id="week-slider" type="range" min="1" max="20" value="1" class="w-28 sm:w-36 accent-emerald-500 cursor-pointer">
+          <span id="week-slider-val" class="text-[11px] font-bold uppercase tracking-wider bg-emerald-600 text-white px-2 py-0.5 rounded-sm min-w-[3.25rem] text-center">Wk 1</span>
+        </div>
+      </div>
+
+      <!-- Interactive 20-Week Milestone Grid -->
+      <div class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-20 gap-1.5 pt-4" id="timeline-grid">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Footer Legend -->
+      <div class="mt-4 pt-3.5 border-t border-zinc-100 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-4 text-zinc-600 dark:text-zinc-400 font-medium text-[11px]">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600"></span> Teaching & Quizzes</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span> Mid-Terms (Wk 9)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-600"></span> Practicals & Finals (Wks 17–19)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span> Result Declaration (Wk 20)</span>
+        </div>
+        <div class="px-2.5 py-1 rounded-sm bg-emerald-500/10 border border-emerald-500/25">
+          <span id="timeline-weight-note" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Expected Semester Weightage Completed: 4%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sharp Modern Navigation Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-white/[0.08] pb-3">
+      <div class="inline-flex flex-wrap p-1 rounded-md bg-zinc-200/80 dark:bg-[#09090d] border border-zinc-300 dark:border-white/[0.08] gap-1">
+        <button data-tab="tab-log" class="tab-btn active px-3.5 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider bg-white dark:bg-emerald-600 text-zinc-900 dark:text-white shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-sliders"></i> Study & GPA Workspace
+        </button>
+        <button data-tab="tab-courses" class="tab-btn px-3.5 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition flex items-center gap-2">
+          <i class="fa-solid fa-table-columns"></i> UVAS Marks Matrix
+        </button>
+        <button data-tab="tab-analytics" class="tab-btn px-3.5 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition flex items-center gap-2">
+          <i class="fa-solid fa-chart-pie"></i> Analytics & Targets
+        </button>
+        <button data-tab="tab-history" class="tab-btn px-3.5 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition flex items-center gap-2">
+          <i class="fa-solid fa-book-open"></i> Assessment Logbook
+        </button>
+        <button data-tab="tab-public" class="tab-btn px-3.5 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition flex items-center gap-2">
+          <i class="fa-solid fa-globe text-emerald-500"></i> Public Live Board
+        </button>
+      </div>
+
+      <button id="btn-add-custom-course" class="px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider bg-white dark:bg-[#09090d] text-emerald-700 dark:text-emerald-400 border border-zinc-300 dark:border-white/[0.1] hover:border-emerald-500 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-plus"></i> Add Course
+      </button>
+    </div>
+
+    <!-- TAB 1: Main Study Workspace -->
+    <div id="tab-log" class="tab-content grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Left Column: Daily Assessment Entry Card (5 cols) -->
+      <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
+        <div class="bg-white dark:bg-[#09090d] rounded-md p-5 shadow-modern dark:shadow-modern-dark border border-zinc-200 dark:border-white/[0.08]">
+          <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-zinc-100 dark:border-white/[0.06]">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-zinc-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-pen-nib text-emerald-500"></i>
+                Log Assessment Score
+              </h3>
+              <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                Record evaluations, mid-terms, practicals, or finals to update your GPA.
+              </p>
+            </div>
+          </div>
+
+          <form id="entry-form" class="space-y-3.5">
+            <!-- Course Selection -->
+            <div>
+              <label for="input-course" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mb-1.5">DVM 1st Semester Subject</label>
+              <select id="input-course" required class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <!-- Category & Week -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="input-category" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mb-1.5">Component Type</label>
+                <select id="input-category" required class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+                  <option value="evaluation">Evaluation (Quiz / Assign.)</option>
+                  <option value="mid">Mid-Term Exam (30% Th)</option>
+                  <option value="final">Final Theory Exam (50% Th)</option>
+                  <option value="practical">Practical / Lab Viva</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="input-week" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mb-1.5">Timeline Week</label>
+                <select id="input-week" required class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+                  <!-- Populated 1-20 -->
+                </select>
+              </div>
+            </div>
+
+            <!-- Topic / Title -->
+            <div>
+              <label for="input-title" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mb-1.5">Assessment Title / Topic</label>
+              <input id="input-title" type="text" required placeholder="e.g., Osteology Quiz 1, Mid-Term Exam..." class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+            </div>
+
+            <!-- Marks Obtained / Total Marks / Date -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="input-obtained" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mb-1.5">Obtained</label>
+                <input id="input-obtained" type="number" step="0.25" min="0" required placeholder="0.0" class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-bold text-zinc-900 dark:text-white focus:ring-1 focus:ring-emerald-500 outline-none transition">
+              </div>
+              <div>
+                <label for="input-total" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mb-1.5">Max Marks</label>
+                <input id="input-total" type="number" step="0.5" min="0.5" required placeholder="10" class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-bold text-zinc-900 dark:text-white focus:ring-1 focus:ring-emerald-500 outline-none transition">
+              </div>
+              <div>
+                <label for="input-date" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mb-1.5">Date</label>
+                <input id="input-date" type="date" required class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-2.5 py-2 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:ring-1 focus:ring-emerald-500 outline-none transition">
+              </div>
+            </div>
+
+            <!-- Live Grade Preview -->
+            <div id="live-calc-preview" class="bg-zinc-100 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.08] rounded-md px-3.5 py-2.5 flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">Entry Grade Preview</span>
+              <span id="preview-percent" class="font-bold text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm">—</span>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold uppercase tracking-wider text-xs sm:text-sm rounded-md shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus"></i>
+              Save Marks & Calculate GPA
+            </button>
+          </form>
+        </div>
+
+        <!-- UVAS Academic Policy Card -->
+        <div class="bg-white dark:bg-[#09090d] rounded-md p-4 border border-zinc-200 dark:border-white/[0.08]">
+          <h4 class="text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400 flex items-center gap-2 mb-2">
+            <i class="fa-solid fa-scale-balanced"></i> UVAS Examination Rules
+          </h4>
+          <ul class="text-[11px] text-zinc-600 dark:text-zinc-400 space-y-1.5 leading-relaxed">
+            <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">•</span><span><strong>Credit Hour Weight:</strong> 20 marks per credit hour (e.g., 4(3-1) = 60 Theory + 20 Practical = 80 Marks).</span></li>
+            <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">•</span><span><strong>Theory Breakdown:</strong> 20% Evaluations/Quizzes, 30% Mid-Term, 50% Final Exam.</span></li>
+            <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">•</span><span><strong>Dual Pass Threshold:</strong> Minimum <strong>40% marks required separately</strong> in both Theory and Practical.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Right Column: Subject-Wise Performance Cards (7 cols) -->
+      <div class="lg:col-span-7 space-y-3.5">
+        <div class="flex items-center justify-between px-0.5">
+          <h3 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-zinc-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-microscope text-emerald-500"></i>
+            DVM 1st Semester Subject Report
+          </h3>
+          <span class="text-[11px] font-medium text-zinc-500">Auto-Weighted Live</span>
+        </div>
+
+        <div id="courses-container" class="space-y-3.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Official UVAS Marks Allocation Matrix -->
+    <div id="tab-courses" class="tab-content hidden space-y-6">
+      <div class="bg-white dark:bg-[#09090d] rounded-md p-5 shadow-modern dark:shadow-modern-dark border border-zinc-200 dark:border-white/[0.08] overflow-x-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-zinc-100 dark:border-white/[0.06]">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold uppercase tracking-wider text-zinc-900 dark:text-white">Official UVAS Credit-Hour & Marks Allocation Matrix</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Component-level breakdown scaled to UVAS 20 marks per credit hour standard.</p>
+          </div>
+        </div>
+
+        <table class="w-full text-left border-collapse min-w-[740px]">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-white/[0.08] text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#040406]">
+              <th class="py-3 px-4">Course Code & Title</th>
+              <th class="py-3 px-3 text-center">Cr. Hrs</th>
+              <th class="py-3 px-3 text-center">Evaluations (20%)</th>
+              <th class="py-3 px-3 text-center">Mid-Term (30%)</th>
+              <th class="py-3 px-3 text-center">Final Exam (50%)</th>
+              <th class="py-3 px-3 text-center">Practical</th>
+              <th class="py-3 px-3 text-center">Weighted %</th>
+              <th class="py-3 px-4 text-center">Grade / GP</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-table-body" class="divide-y divide-zinc-100 dark:divide-white/[0.05] text-xs sm:text-sm">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: Analytics & Target Simulator -->
+    <div id="tab-analytics" class="tab-content hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Subject Comparison Bar Chart -->
+        <div class="lg:col-span-7 bg-white dark:bg-[#09090d] rounded-md p-5 shadow-modern dark:shadow-modern-dark border border-zinc-200 dark:border-white/[0.08]">
+          <div class="pb-3.5 mb-4 border-b border-zinc-100 dark:border-white/[0.06] flex items-center justify-between">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-zinc-900 dark:text-white">Subject Performance Comparison</h3>
+              <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Weighted percentage across all 1st semester courses vs. 40% pass & 85% 'A' thresholds.</p>
+            </div>
+          </div>
+          <div id="analytics-bars" class="space-y-3.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- UVAS Grading Scale Reference & GPA Summary -->
+        <div class="lg:col-span-5 bg-white dark:bg-[#09090d] rounded-md p-5 shadow-modern dark:shadow-modern-dark border border-zinc-200 dark:border-white/[0.08] space-y-4">
+          <div class="pb-3 border-b border-zinc-100 dark:border-white/[0.06]">
+            <h3 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-zinc-900 dark:text-white">UVAS Official Grading Scale</h3>
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Quality point mapping used for SGPA & CGPA computation.</p>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="p-2 rounded-sm bg-zinc-50 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.06] flex justify-between"><span class="font-bold text-emerald-500">A (85%+)</span><span class="font-bold">4.00</span></div>
+            <div class="p-2 rounded-sm bg-zinc-50 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.06] flex justify-between"><span class="font-bold text-emerald-400">A- (80-84)</span><span class="font-bold">3.70</span></div>
+            <div class="p-2 rounded-sm bg-zinc-50 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.06] flex justify-between"><span class="font-bold text-teal-400">B+ (75-79)</span><span class="font-bold">3.30</span></div>
+            <div class="p-2 rounded-sm bg-zinc-50 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.06] flex justify-between"><span class="font-bold text-sky-400">B (70-74)</span><span class="font-bold">3.00</span></div>
+            <div class="p-2 rounded-sm bg-zinc-50 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.06] flex justify-between"><span class="font-bold text-sky-300">B- (65-69)</span><span class="font-bold">2.70</span></div>
+            <div class="p-2 rounded-sm bg-zinc-50 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.06] flex justify-between"><span class="font-bold text-amber-400">C+ (61-64)</span><span class="font-bold">2.30</span></div>
+            <div class="p-2 rounded-sm bg-zinc-50 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.06] flex justify-between"><span class="font-bold text-amber-300">C (58-60)</span><span class="font-bold">2.00</span></div>
+            <div class="p-2 rounded-sm bg-zinc-50 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.06] flex justify-between"><span class="font-bold text-orange-400">C- (55-57)</span><span class="font-bold">1.70</span></div>
+            <div class="p-2 rounded-sm bg-zinc-50 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.06] flex justify-between"><span class="font-bold text-rose-400">D (40-49)</span><span class="font-bold">1.00</span></div>
+          </div>
+          <div id="analytics-summary-box" class="p-3.5 rounded-md bg-zinc-50 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.08] text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+            Log marks in any subject to inspect your live GPA quality-point breakdown.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Daily Assessment Logbook -->
+    <div id="tab-history" class="tab-content hidden space-y-4">
+      <div class="bg-white dark:bg-[#09090d] rounded-md p-5 shadow-modern dark:shadow-modern-dark border border-zinc-200 dark:border-white/[0.08]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-zinc-100 dark:border-white/[0.06]">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold uppercase tracking-wider text-zinc-900 dark:text-white">Daily Study & Assessment Logbook</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Chronological audit of every quiz, assignment, mid-term, practical, and final score.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-course" class="rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-1.5 text-xs font-semibold uppercase tracking-wider outline-none">
+              <option value="ALL">All Subjects</option>
+            </select>
+            <select id="filter-category" class="rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-1.5 text-xs font-semibold uppercase tracking-wider outline-none">
+              <option value="ALL">All Types</option>
+              <option value="evaluation">Evaluations</option>
+              <option value="mid">Mid-Terms</option>
+              <option value="final">Finals</option>
+              <option value="practical">Practicals</option>
+            </select>
+            <button id="btn-clear-all" class="px-3 py-1.5 rounded-md bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 text-xs font-bold uppercase tracking-wider transition">
+              Reset Logbook
+            </button>
+          </div>
+        </div>
+
+        <div id="logbook-list" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: Public Live Board -->
+    <div id="tab-public" class="tab-content hidden space-y-6">
+      <div class="bg-white dark:bg-[#09090d] rounded-md p-5 shadow-modern dark:shadow-modern-dark border border-zinc-200 dark:border-white/[0.08]">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 mb-5 border-b border-zinc-100 dark:border-white/[0.06]">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-sm bg-emerald-500 animate-pulse"></span>
+              <h3 class="text-sm sm:text-base font-bold uppercase tracking-wider text-zinc-900 dark:text-white">Public UVAS DVM 1st Semester Live Board</h3>
+            </div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+              Publish your current semester percentage & GPA card publicly or browse live shared student reports.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-publish-public" type="button" class="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              Publish My Report Live
+            </button>
+          </div>
+        </div>
+
+        <div id="public-status-banner" class="mb-4 px-3.5 py-2.5 rounded-md bg-zinc-50 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.08] text-[11px] text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2">
+          <span id="public-sync-status">Connecting to public board...</span>
+          <span id="public-user-id" class="font-mono text-[10px] text-zinc-500"></span>
+        </div>
+
+        <div id="public-board-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated dynamically from public collection -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Custom Course Modal -->
+  <div id="course-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#09090d] rounded-md max-w-md w-full p-5 shadow-2xl border border-zinc-200 dark:border-white/[0.1] space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-white/[0.06]">
+        <h3 class="text-sm sm:text-base font-bold uppercase tracking-wider text-zinc-900 dark:text-white">Add 1st Semester Subject</h3>
+        <button id="close-course-modal" class="w-7 h-7 flex items-center justify-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 rounded-sm transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="custom-course-form" class="space-y-3.5">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-1.5">Course Code</label>
+          <input id="new-course-code" type="text" required placeholder="e.g., SOSC-02109" class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-medium outline-none focus:ring-1 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-1.5">Course Title</label>
+          <input id="new-course-name" type="text" required placeholder="e.g., Holy Quran Translation-I" class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-medium outline-none focus:ring-1 focus:ring-emerald-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-1.5">Theory Credit Hrs</label>
+            <input id="new-course-th" type="number" min="0" max="5" value="2" required class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-bold outline-none focus:ring-1 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-1.5">Practical Credit Hrs</label>
+            <input id="new-course-pr" type="number" min="0" max="5" value="1" required class="w-full rounded-md border border-zinc-300 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#040406] px-3 py-2 text-xs sm:text-sm font-bold outline-none focus:ring-1 focus:ring-emerald-500">
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="cancel-course-modal" class="px-3.5 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider bg-zinc-100 dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-300">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 text-white">Add Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Executive Footer -->
+  <footer class="bg-white dark:bg-[#040406] border-t border-zinc-200 dark:border-white/[0.08] py-4 px-4 text-center text-[11px] text-zinc-500 dark:text-zinc-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span><strong>UVAS Lahore • Doctor of Veterinary Medicine (DVM)</strong> — Semester I Study & GPA Report</span>
+      <span class="text-zinc-400 dark:text-zinc-500">20-Week Academic Schedule • 20 Marks / Credit Hour</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let publicReports = [];
+
+    const DEFAULT_COURSES = [
+      { id: 'ANAT-02101', code: 'ANAT-02101', name: 'Veterinary Anatomy-I', thCr: 1, prCr: 2 },
+      { id: 'HIST-02102', code: 'HIST-02102', name: 'General Veterinary Histology', thCr: 1, prCr: 1 },
+      { id: 'PHYS-02103', code: 'PHYS-02103', name: 'Veterinary Physiology-I', thCr: 2, prCr: 1 },
+      { id: 'BIOC-02104', code: 'BIOC-02104', name: 'Veterinary Biochemistry', thCr: 3, prCr: 1 },
+      { id: 'ENGL-02105', code: 'ENGL-02105', name: 'English-I (Functional English)', thCr: 2, prCr: 0 },
+      { id: 'LPRO-02106', code: 'LPRO-02106', name: 'Animal Welfare and Ethics', thCr: 2, prCr: 0 },
+      { id: 'SOSC-02107', code: 'SOSC-02107', name: 'Islamic Studies / Ethics', thCr: 2, prCr: 0 }
+    ];
+
+    const SAMPLE_LOGS = [
+      { id: 'l1', courseId: 'ANAT-02101', category: 'evaluation', week: 3, title: 'Thoracic Limb Osteology Quiz 1', obtained: 8.5, total: 10, date: '2026-09-22' },
+      { id: 'l2', courseId: 'ANAT-02101', category: 'practical', week: 6, title: 'Equine vs Bovine Skeleton Spotting', obtained: 17, total: 20, date: '2026-10-14' },
+      { id: 'l3', courseId: 'ANAT-02101', category: 'mid', week: 9, title: 'Mid-Term Theory Examination', obtained: 5.0, total: 6, date: '2026-11-04' },
+      { id: 'l4', courseId: 'BIOC-02104', category: 'evaluation', week: 4, title: 'Carbohydrate Metabolism Assignment', obtained: 9, total: 10, date: '2026-09-30' },
+      { id: 'l5', courseId: 'BIOC-02104', category: 'mid', week: 9, title: 'Biochemistry Mid-Term Exam', obtained: 15.5, total: 18, date: '2026-11-05' },
+      { id: 'l6', courseId: 'PHYS-02103', category: 'evaluation', week: 5, title: 'Hematology & RBC Indices Quiz', obtained: 8, total: 10, date: '2026-10-08' },
+      { id: 'l7', courseId: 'PHYS-02103', category: 'mid', week: 9, title: 'Physiology-I Mid-Term', obtained: 10, total: 12, date: '2026-11-06' },
+      { id: 'l8', courseId: 'HIST-02102', category: 'practical', week: 7, title: 'Epithelial Tissue Slide Staining', obtained: 8.5, total: 10, date: '2026-10-21' },
+      { id: 'l9', courseId: 'ENGL-02105', category: 'mid', week: 9, title: 'Functional English Mid-Term', obtained: 10.5, total: 12, date: '2026-11-07' },
+      { id: 'l10', courseId: 'LPRO-02106', category: 'evaluation', week: 8, title: 'Five Freedoms of Animal Welfare Report', obtained: 9.5, total: 10, date: '2026-10-28' }
+    ];
+
+    const UVAS_WEEKS = [
+      { w: 1, label: 'Wk 1', phase: 'Teaching Phase I', type: 'teach', desc: 'Registration & Intro Lectures', cumWeight: 4 },
+      { w: 2, label: 'Wk 2', phase: 'Teaching Phase I', type: 'teach', desc: 'Core Theory & Lab Orientation', cumWeight: 8 },
+      { w: 3, label: 'Wk 3', phase: 'Teaching Phase I', type: 'teach', desc: 'Quiz 1 & Practical Logs Start', cumWeight: 13 },
+      { w: 4, label: 'Wk 4', phase: 'Teaching Phase I', type: 'teach', desc: 'Continuous Evaluations', cumWeight: 18 },
+      { w: 5, label: 'Wk 5', phase: 'Teaching Phase I', type: 'teach', desc: 'Assignment 1 & Lab Spotting', cumWeight: 23 },
+      { w: 6, label: 'Wk 6', phase: 'Teaching Phase I', type: 'teach', desc: 'Quiz 2 & Osteology/Histology Labs', cumWeight: 28 },
+      { w: 7, label: 'Wk 7', phase: 'Teaching Phase I', type: 'teach', desc: 'Pre-Mid Evaluations', cumWeight: 33 },
+      { w: 8, label: 'Wk 8', phase: 'Pre-Mid Revision', type: 'teach', desc: 'Syllabus Completion for Mids', cumWeight: 38 },
+      { w: 9, label: 'Wk 9', phase: 'Mid-Term Exams', type: 'mid', desc: 'UVAS Mid-Term Examinations (30% Theory)', cumWeight: 55 },
+      { w: 10, label: 'Wk 10', phase: 'Teaching Phase II', type: 'teach', desc: 'Mid Results & Post-Mid Classes', cumWeight: 60 },
+      { w: 11, label: 'Wk 11', phase: 'Teaching Phase II', type: 'teach', desc: 'Quiz 3 & Practical Dissections', cumWeight: 64 },
+      { w: 12, label: 'Wk 12', phase: 'Teaching Phase II', type: 'teach', desc: 'Assignment 2 & Lab Work', cumWeight: 68 },
+      { w: 13, label: 'Wk 13', phase: 'Teaching Phase II', type: 'teach', desc: 'Continuous Internal Evaluations', cumWeight: 72 },
+      { w: 14, label: 'Wk 14', phase: 'Teaching Phase II', type: 'teach', desc: 'Quiz 4 & Clinical Case Intro', cumWeight: 76 },
+      { w: 15, label: 'Wk 15', phase: 'Teaching Phase II', type: 'teach', desc: 'Internal Assessment Finalization', cumWeight: 80 },
+      { w: 16, label: 'Wk 16', phase: 'Pre-Final Wrap-up', type: 'teach', desc: '16th Teaching Week Ends • Attendance Lock', cumWeight: 84 },
+      { w: 17, label: 'Wk 17', phase: 'Practical Finals', type: 'practical', desc: 'Final Practical Exams & Viva Voce', cumWeight: 90 },
+      { w: 18, label: 'Wk 18', phase: 'Final Theory Exams', type: 'final', desc: 'UVAS Final Theory Examinations (50% Theory)', cumWeight: 95 },
+      { w: 19, label: 'Wk 19', phase: 'Final Theory Exams', type: 'final', desc: 'Final Examinations Conclusion', cumWeight: 98 },
+      { w: 20, label: 'Wk 20', phase: 'Result & Break', type: 'result', desc: 'Result Declaration & Semester Break', cumWeight: 100 }
+    ];
+
+    let state = {
+      student: { name: '', regNo: '', session: '', section: '' },
+      courses: [],
+      logs: [],
+      currentWeek: 1,
+      darkMode: true
+    };
+
+    const STORAGE_KEY = 'uvas_dvm_sem1_tracker_v4';
+
+    async function initPublicBoard() {
+      const statusEl = document.getElementById('public-sync-status');
+      const uidEl = document.getElementById('public-user-id');
+
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          statusEl.textContent = 'Public board preview mode (local session only — cloud config not injected).';
+          renderPublicBoard();
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          statusEl.textContent = 'Unable to authenticate for public board.';
+          return;
+        }
+
+        uidEl.textContent = `ID: ${currentUser.uid}`;
+        statusEl.textContent = 'Connected to live UVAS DVM public board.';
+
+        const publicCol = collection(db, 'artifacts', appId, 'public', 'data', 'dvm_sem1_public_reports');
+        onSnapshot(
+          publicCol,
+          (snapshot) => {
+            publicReports = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
+            publicReports.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            renderPublicBoard();
+          },
+          (err) => {
+            console.error('Public board listener error:', err);
+            statusEl.textContent = 'Could not load live public reports right now.';
+          }
+        );
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        statusEl.textContent = 'Public board offline — your local study tracker works normally.';
+        renderPublicBoard();
+      }
+    }
+
+    async function publishReportToPublic() {
+      const summary = computeSemesterSummary();
+      const studentName = (state.student.name || '').trim() || 'Anonymous DVM Student';
+      const payload = {
+        ownerUid: currentUser ? currentUser.uid : 'local-preview',
+        name: studentName,
+        regNo: (state.student.regNo || '').trim() || 'Not Provided',
+        session: (state.student.session || '').trim() || 'DVM 1st Semester',
+        section: (state.student.section || '').trim() || '',
+        week: Number(state.currentWeek),
+        overallPct: Number(summary.overallPct.toFixed(1)),
+        sgpa: Number(summary.sgpa.toFixed(2)),
+        totalCredits: summary.totalCr,
+        logsCount: state.logs.length,
+        updatedAt: Date.now()
+      };
+
+      if (!db || !currentUser) {
+        publicReports = [
+          { docId: 'local_' + Date.now(), ...payload },
+          ...publicReports.filter(r => !r.docId.startsWith('local_'))
+        ];
+        renderPublicBoard();
+        showToast('Published snapshot to public board preview!');
+        return;
+      }
+
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'dvm_sem1_public_reports', currentUser.uid);
+        await setDoc(docRef, payload);
+        showToast('Your 1st Semester report is now live on the Public Board!');
+      } catch (err) {
+        console.error('Failed to publish report:', err);
+        showToast('Failed to publish report. Please try again.', 'error');
+      }
+    }
+
+    window.deletePublicReport = async function(docId) {
+      if (!db || !currentUser) {
+        publicReports = publicReports.filter(r => r.docId !== docId);
+        renderPublicBoard();
+        showToast('Removed report card.', 'info');
+        return;
+      }
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'dvm_sem1_public_reports', docId));
+        showToast('Removed your published report from the public board.', 'info');
+      } catch (err) {
+        console.error('Error deleting public report:', err);
+        showToast('Could not remove report.', 'error');
+      }
+    };
+
+    function renderPublicBoard() {
+      const grid = document.getElementById('public-board-grid');
+      if (!grid) return;
+
+      if (!publicReports.length) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-10 px-4 bg-zinc-50 dark:bg-[#040406] rounded-md border border-dashed border-zinc-300 dark:border-white/[0.1]">
+            <p class="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">No Public Reports Published Yet</p>
+            <p class="text-[11px] text-zinc-500 mt-1">Fill in your dossier & marks, then click <strong>Publish My Report Live</strong> to share your progress.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = publicReports.map(rep => {
+        const isOwn = currentUser && rep.ownerUid === currentUser.uid;
+        return `
+          <div class="p-4 rounded-md bg-zinc-50 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.08] flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-bold text-zinc-900 dark:text-white">${escapeHtml(rep.name)}</h4>
+                  <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">${escapeHtml(rep.regNo)} • ${escapeHtml(rep.session)}${rep.section ? ` (${escapeHtml(rep.section)})` : ''}</p>
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                  Wk ${rep.week || 1}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 mt-3.5">
+                <div class="p-2.5 rounded-sm bg-white dark:bg-[#09090d] border border-zinc-200 dark:border-white/[0.06]">
+                  <span class="block text-[9px] font-bold uppercase tracking-widest text-zinc-500">Aggregate</span>
+                  <span class="text-lg font-bold text-zinc-900 dark:text-white">${Number(rep.overallPct || 0).toFixed(1)}%</span>
+                </div>
+                <div class="p-2.5 rounded-sm bg-white dark:bg-[#09090d] border border-zinc-200 dark:border-white/[0.06]">
+                  <span class="block text-[9px] font-bold uppercase tracking-widest text-zinc-500">SGPA</span>
+                  <span class="text-lg font-bold text-amber-500">${Number(rep.sgpa || 0).toFixed(2)} <span class="text-[10px] text-zinc-500">/ 4.00</span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2.5 border-t border-zinc-200 dark:border-white/[0.06] text-[10px] text-zinc-500">
+              <span>${rep.totalCredits || 18} Cr Hrs • ${rep.logsCount || 0} entries</span>
+              ${isOwn ? `<button onclick="deletePublicReport('${rep.docId}')" class="text-rose-500 hover:underline font-bold uppercase tracking-wider">Unpublish</button>` : '<span>Public Report</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function init() {
+      loadState();
+      applyTheme();
+      populateStudentInputs();
+      populateFormSelects();
+      setDefaultDate();
+      bindEvents();
+      renderAll();
+      initPublicBoard();
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.student = parsed.student || { name: '', regNo: '', session: '', section: '' };
+          state.courses = Array.isArray(parsed.courses) && parsed.courses.length ? parsed.courses : [...DEFAULT_COURSES];
+          state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+          state.currentWeek = parsed.currentWeek || 1;
+          state.darkMode = typeof parsed.darkMode === 'boolean' ? parsed.darkMode : true;
+        } else {
+          state.student = { name: '', regNo: '', session: '', section: '' };
+          state.courses = [...DEFAULT_COURSES];
+          state.logs = [];
+          state.currentWeek = 1;
+          state.darkMode = true;
+          saveState();
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+        state.courses = [...DEFAULT_COURSES];
+        state.logs = [];
+        state.darkMode = true;
+      }
+    }
+
+    function populateStudentInputs() {
+      document.getElementById('student-name').value = state.student.name || '';
+      document.getElementById('student-reg').value = state.student.regNo || '';
+      document.getElementById('student-session').value = state.student.session || '';
+      document.getElementById('student-section').value = state.student.section || '';
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error'
+        ? 'bg-rose-900 text-white border border-rose-500/60'
+        : type === 'info'
+          ? 'bg-[#09090d] text-white border border-white/15'
+          : 'bg-[#09090d] text-white border border-emerald-500/60';
+      toast.className = `${bgClass} px-3.5 py-2.5 rounded-md shadow-2xl text-xs font-semibold tracking-wide flex items-center gap-2 pointer-events-auto transform transition-all duration-200 translate-y-2 opacity-0`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation text-rose-400' : 'fa-circle-check text-emerald-400'}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (state.darkMode) {
+        html.classList.add('dark');
+        icon.className = 'fa-solid fa-sun text-amber-300 text-xs';
+      } else {
+        html.classList.remove('dark');
+        icon.className = 'fa-solid fa-moon text-zinc-700 text-xs';
+      }
+    }
+
+    function setDefaultDate() {
+      const dateInput = document.getElementById('input-date');
+      const today = new Date().toISOString().split('T')[0];
+      dateInput.value = today;
+    }
+
+    function populateFormSelects() {
+      const courseSelect = document.getElementById('input-course');
+      const filterCourse = document.getElementById('filter-course');
+      const weekSelect = document.getElementById('input-week');
+
+      courseSelect.innerHTML = state.courses.map(c =>
+        `<option value="${c.id}">${c.code} — ${c.name} (${c.thCr + c.prCr} Cr)</option>`
+      ).join('');
+
+      filterCourse.innerHTML = `<option value="ALL">All Subjects</option>` + state.courses.map(c =>
+        `<option value="${c.id}">${c.code} — ${c.name}</option>`
+      ).join('');
+
+      weekSelect.innerHTML = UVAS_WEEKS.map(w =>
+        `<option value="${w.w}" ${w.w === state.currentWeek ? 'selected' : ''}>Week ${w.w} (${w.phase})</option>`
+      ).join('');
+
+      document.getElementById('week-slider').value = state.currentWeek;
+    }
+
+    function calculateCourseStats(course) {
+      const totalCr = course.thCr + course.prCr;
+      const maxTotalMarks = totalCr * 20;
+      const maxTheoryMarks = course.thCr * 20;
+      const maxPracticalMarks = course.prCr * 20;
+
+      const maxEval = +(maxTheoryMarks * 0.20).toFixed(2);
+      const maxMid = +(maxTheoryMarks * 0.30).toFixed(2);
+      const maxFinal = +(maxTheoryMarks * 0.50).toFixed(2);
+      const maxPrac = maxPracticalMarks;
+
+      const courseLogs = state.logs.filter(l => l.courseId === course.id);
+
+      const sumCat = (cat) => {
+        const items = courseLogs.filter(l => l.category === cat);
+        const obt = items.reduce((acc, i) => acc + Number(i.obtained), 0);
+        const tot = items.reduce((acc, i) => acc + Number(i.total), 0);
+        return { obt, tot, count: items.length, pct: tot > 0 ? (obt / tot) * 100 : null };
+      };
+
+      const evalStats = sumCat('evaluation');
+      const midStats = sumCat('mid');
+      const finalStats = sumCat('final');
+      const pracStats = sumCat('practical');
+
+      const earnedEval = evalStats.pct !== null ? (evalStats.pct / 100) * maxEval : 0;
+      const earnedMid = midStats.pct !== null ? (midStats.pct / 100) * maxMid : 0;
+      const earnedFinal = finalStats.pct !== null ? (finalStats.pct / 100) * maxFinal : 0;
+      const earnedPrac = pracStats.pct !== null ? (pracStats.pct / 100) * maxPrac : 0;
+
+      let attemptedMaxWeight = 0;
+      if (evalStats.pct !== null) attemptedMaxWeight += maxEval;
+      if (midStats.pct !== null) attemptedMaxWeight += maxMid;
+      if (finalStats.pct !== null) attemptedMaxWeight += maxFinal;
+      if (pracStats.pct !== null) attemptedMaxWeight += maxPrac;
+
+      const earnedWeightedTotal = earnedEval + earnedMid + earnedFinal + earnedPrac;
+      const runningPercentage = attemptedMaxWeight > 0 ? (earnedWeightedTotal / attemptedMaxWeight) * 100 : null;
+      const semesterCompletionPercentage = maxTotalMarks > 0 ? (earnedWeightedTotal / maxTotalMarks) * 100 : 0;
+
+      let theoryAttemptedMax = 0;
+      let theoryEarned = 0;
+      if (evalStats.pct !== null) { theoryAttemptedMax += maxEval; theoryEarned += earnedEval; }
+      if (midStats.pct !== null) { theoryAttemptedMax += maxMid; theoryEarned += earnedMid; }
+      if (finalStats.pct !== null) { theoryAttemptedMax += maxFinal; theoryEarned += earnedFinal; }
+
+      const theoryPct = theoryAttemptedMax > 0 ? (theoryEarned / theoryAttemptedMax) * 100 : null;
+      const pracPct = pracStats.pct;
+
+      const theoryRisk = theoryPct !== null && theoryPct < 40;
+      const pracRisk = course.prCr > 0 && pracPct !== null && pracPct < 40;
+
+      return {
+        totalCr,
+        maxTotalMarks,
+        maxEval,
+        maxMid,
+        maxFinal,
+        maxPrac,
+        evalStats,
+        midStats,
+        finalStats,
+        pracStats,
+        earnedEval,
+        earnedMid,
+        earnedFinal,
+        earnedPrac,
+        earnedWeightedTotal,
+        attemptedMaxWeight,
+        runningPercentage,
+        semesterCompletionPercentage,
+        theoryPct,
+        pracPct,
+        theoryRisk,
+        pracRisk,
+        hasLogs: courseLogs.length > 0
+      };
+    }
+
+    function getUVASGrade(percentage) {
+      if (percentage === null || isNaN(percentage)) return { grade: '—', gp: 0, color: 'text-zinc-400', badge: 'bg-zinc-100 text-zinc-500 dark:bg-white/[0.04] dark:text-zinc-400' };
+      if (percentage >= 85) return { grade: 'A', gp: 4.00, color: 'text-emerald-500', badge: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30 dark:text-emerald-300' };
+      if (percentage >= 80) return { grade: 'A-', gp: 3.70, color: 'text-emerald-400', badge: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30 dark:text-emerald-300' };
+      if (percentage >= 75) return { grade: 'B+', gp: 3.30, color: 'text-teal-400', badge: 'bg-teal-500/10 text-teal-600 border-teal-500/30 dark:text-teal-300' };
+      if (percentage >= 70) return { grade: 'B', gp: 3.00, color: 'text-sky-400', badge: 'bg-sky-500/10 text-sky-600 border-sky-500/30 dark:text-sky-300' };
+      if (percentage >= 65) return { grade: 'B-', gp: 2.70, color: 'text-sky-300', badge: 'bg-sky-500/10 text-sky-600 border-sky-500/30 dark:text-sky-300' };
+      if (percentage >= 61) return { grade: 'C+', gp: 2.30, color: 'text-amber-400', badge: 'bg-amber-500/10 text-amber-600 border-amber-500/30 dark:text-amber-300' };
+      if (percentage >= 58) return { grade: 'C', gp: 2.00, color: 'text-amber-300', badge: 'bg-amber-500/10 text-amber-600 border-amber-500/30 dark:text-amber-300' };
+      if (percentage >= 55) return { grade: 'C-', gp: 1.70, color: 'text-orange-400', badge: 'bg-orange-500/10 text-orange-600 border-orange-500/30 dark:text-orange-300' };
+      if (percentage >= 50) return { grade: 'D+', gp: 1.30, color: 'text-orange-400', badge: 'bg-orange-500/10 text-orange-600 border-orange-500/30 dark:text-orange-300' };
+      if (percentage >= 40) return { grade: 'D', gp: 1.00, color: 'text-rose-400', badge: 'bg-rose-500/10 text-rose-600 border-rose-500/30 dark:text-rose-300' };
+      return { grade: 'F', gp: 0.00, color: 'text-rose-500', badge: 'bg-rose-500/10 text-rose-600 border-rose-500/30 dark:text-rose-300' };
+    }
+
+    function renderAll() {
+      renderTimeline();
+      renderCourses();
+      renderMatrixTable();
+      renderAnalytics();
+      renderLogbook();
+      renderKPIs();
+    }
+
+    function computeSemesterSummary() {
+      let totalCr = 0;
+      let totalSemMaxMarks = 0;
+      let totalEarnedWeighted = 0;
+      let totalAttemptedMax = 0;
+      let totalQualityPoints = 0;
+      let attemptedCreditsForGPA = 0;
+
+      state.courses.forEach(course => {
+        const stats = calculateCourseStats(course);
+        totalCr += stats.totalCr;
+        totalSemMaxMarks += stats.maxTotalMarks;
+        totalEarnedWeighted += stats.earnedWeightedTotal;
+        totalAttemptedMax += stats.attemptedMaxWeight;
+
+        if (stats.runningPercentage !== null) {
+          const g = getUVASGrade(stats.runningPercentage);
+          const effectiveGP = (stats.theoryRisk || stats.pracRisk) ? 0.00 : g.gp;
+          totalQualityPoints += effectiveGP * stats.totalCr;
+          attemptedCreditsForGPA += stats.totalCr;
+        }
+      });
+
+      const overallPct = totalAttemptedMax > 0 ? (totalEarnedWeighted / totalAttemptedMax) * 100 : 0;
+      const sgpa = attemptedCreditsForGPA > 0 ? totalQualityPoints / attemptedCreditsForGPA : 0;
+
+      return {
+        totalCr,
+        totalSemMaxMarks,
+        totalEarnedWeighted,
+        totalAttemptedMax,
+        totalQualityPoints,
+        attemptedCreditsForGPA,
+        overallPct,
+        sgpa
+      };
+    }
+
+    function renderKPIs() {
+      const { totalCr, totalSemMaxMarks, totalEarnedWeighted, totalAttemptedMax, attemptedCreditsForGPA, overallPct, sgpa } = computeSemesterSummary();
+
+      document.getElementById('kpi-percentage').textContent = `${overallPct.toFixed(1)}%`;
+      document.getElementById('kpi-marks-ratio').textContent = `(${totalEarnedWeighted.toFixed(1)} / ${totalAttemptedMax.toFixed(1)} pts)`;
+      document.getElementById('kpi-progress-bar').style.width = `${Math.min(100, overallPct)}%`;
+
+      document.getElementById('kpi-sgpa').textContent = sgpa.toFixed(2);
+      const standingEl = document.getElementById('kpi-standing');
+      if (attemptedCreditsForGPA === 0) {
+        standingEl.textContent = 'Enter marks below to calculate GPA';
+        standingEl.className = 'text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-2.5';
+      } else if (sgpa >= 3.5) {
+        standingEl.innerHTML = `<i class="fa-solid fa-crown text-amber-400 mr-1"></i> Dean's Honor List Standing (3.50+)`;
+        standingEl.className = 'text-[11px] font-bold text-emerald-500 mt-2.5';
+      } else if (sgpa >= 2.5) {
+        standingEl.textContent = 'Good Standing (Meets 2.50 DVM Degree Req)';
+        standingEl.className = 'text-[11px] font-bold text-teal-400 mt-2.5';
+      } else if (sgpa >= 1.5) {
+        standingEl.textContent = 'Pass Standing (Target 2.50+ CGPA)';
+        standingEl.className = 'text-[11px] font-bold text-amber-400 mt-2.5';
+      } else {
+        standingEl.textContent = 'Academic Probation Risk (< 1.50)';
+        standingEl.className = 'text-[11px] font-bold text-rose-400 mt-2.5';
+      }
+
+      const weekObj = UVAS_WEEKS.find(w => w.w === Number(state.currentWeek)) || UVAS_WEEKS[0];
+      document.getElementById('kpi-week-label').textContent = `Week ${weekObj.w}`;
+      document.getElementById('kpi-phase-badge').textContent = weekObj.phase;
+      document.getElementById('kpi-milestone-hint').textContent = weekObj.desc;
+      document.getElementById('week-slider-val').textContent = `Wk ${weekObj.w}`;
+      document.getElementById('timeline-weight-note').textContent = `Expected Semester Weightage Completed: ${weekObj.cumWeight}%`;
+
+      document.getElementById('kpi-credits').textContent = totalCr;
+      document.getElementById('kpi-marks-total-label').textContent = `Credit Hours (${totalSemMaxMarks} Marks)`;
+      document.getElementById('kpi-logs-count').textContent = `${state.logs.length} daily assessment ${state.logs.length === 1 ? 'entry' : 'entries'} logged`;
+    }
+
+    function renderTimeline() {
+      const grid = document.getElementById('timeline-grid');
+      const cur = Number(state.currentWeek);
+
+      grid.innerHTML = UVAS_WEEKS.map(item => {
+        const isCurrent = item.w === cur;
+        const isPast = item.w < cur;
+
+        let baseColor = 'bg-zinc-50 dark:bg-[#040406] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-white/[0.08] hover:border-emerald-500';
+        if (item.type === 'mid') {
+          baseColor = isPast || isCurrent
+            ? 'bg-amber-600 text-white border-amber-500'
+            : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30';
+        } else if (item.type === 'final' || item.type === 'practical') {
+          baseColor = isPast || isCurrent
+            ? 'bg-rose-600 text-white border-rose-500'
+            : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30';
+        } else if (item.type === 'result') {
+          baseColor = isPast || isCurrent
+            ? 'bg-indigo-600 text-white border-indigo-500'
+            : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30';
+        } else if (isPast) {
+          baseColor = 'bg-emerald-950/90 text-emerald-200 border-emerald-800/80';
+        } else if (isCurrent) {
+          baseColor = 'bg-emerald-600 text-white border-emerald-400';
+        }
+
+        const ringClass = isCurrent ? 'ring-2 ring-offset-1 ring-amber-400 dark:ring-offset-[#09090d] z-10' : '';
+
+        return `
+          <button type="button" onclick="setCurrentWeek(${item.w})" title="Week ${item.w}: ${item.desc}"
+            class="flex flex-col items-center justify-center py-2 px-1 rounded-sm border text-center transition-all duration-150 cursor-pointer ${baseColor} ${ringClass}">
+            <span class="text-xs font-bold leading-none">${item.w}</span>
+            <span class="text-[9px] font-bold tracking-wider uppercase mt-1 opacity-90 truncate max-w-full">${item.type === 'mid' ? 'MID' : item.type === 'final' ? 'FIN' : item.type === 'practical' ? 'PRAC' : item.type === 'result' ? 'RES' : 'WK'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCourses() {
+      const container = document.getElementById('courses-container');
+
+      container.innerHTML = state.courses.map(course => {
+        const stats = calculateCourseStats(course);
+        const pctDisplay = stats.runningPercentage !== null ? `${stats.runningPercentage.toFixed(1)}%` : '—';
+        const gradeObj = getUVASGrade(stats.runningPercentage);
+        const barWidth = stats.runningPercentage !== null ? Math.min(100, stats.runningPercentage) : 0;
+
+        let barColor = 'bg-emerald-500';
+        if (stats.runningPercentage !== null) {
+          if (stats.theoryRisk || stats.pracRisk || stats.runningPercentage < 40) barColor = 'bg-rose-500';
+          else if (stats.runningPercentage < 60) barColor = 'bg-amber-500';
+        }
+
+        const formatPill = (label, statObj, maxWeight) => {
+          if (maxWeight <= 0) {
+            return `
+              <div class="px-2.5 py-2 rounded-sm border border-dashed border-zinc-200 dark:border-white/[0.06] bg-zinc-50/40 dark:bg-[#040406]/50 flex flex-col justify-center opacity-50">
+                <span class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">${label}</span>
+                <span class="text-[11px] font-semibold text-zinc-400 mt-0.5">Theory Only</span>
+              </div>
+            `;
+          }
+          const val = statObj.pct !== null ? `${statObj.pct.toFixed(0)}%` : 'Pending';
+          const activeClass = statObj.pct !== null
+            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
+            : 'bg-zinc-50 dark:bg-[#040406] border-zinc-200 dark:border-white/[0.06] text-zinc-500 dark:text-zinc-400';
+          return `
+            <div class="px-2.5 py-2 rounded-sm border ${activeClass} flex flex-col transition">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[9px] font-bold uppercase tracking-wider opacity-80">${label}</span>
+                <span class="text-[9px] font-semibold opacity-65">${maxWeight}m</span>
+              </div>
+              <span class="text-xs font-bold mt-0.5">${val}</span>
+            </div>
+          `;
+        };
+
+        return `
+          <div class="bg-white dark:bg-[#09090d] rounded-md p-4 sm:p-5 shadow-modern dark:shadow-modern-dark border border-zinc-200 dark:border-white/[0.08] hover:border-emerald-500/40 transition-all duration-150">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-zinc-900 dark:bg-white/[0.06] text-amber-400 border border-zinc-700 dark:border-white/[0.1]">${course.code}</span>
+                  <span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">${stats.totalCr}(${course.thCr}-${course.prCr}) Credit Hrs • ${stats.maxTotalMarks} Marks</span>
+                </div>
+                <h4 class="text-sm sm:text-base font-bold text-zinc-900 dark:text-white mt-1.5 tracking-tight">${course.name}</h4>
+              </div>
+
+              <div class="text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <span class="text-xl font-bold text-zinc-900 dark:text-white">${pctDisplay}</span>
+                  ${stats.runningPercentage !== null ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-sm border ${gradeObj.badge}">${gradeObj.grade} • ${gradeObj.gp.toFixed(2)}</span>` : '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-zinc-100 dark:bg-white/[0.04] text-zinc-500 border border-zinc-200 dark:border-white/[0.08]">Unscored</span>'}
+                </div>
+                <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 block mt-0.5">
+                  Weighted Earned: <strong class="text-zinc-700 dark:text-zinc-200">${stats.earnedWeightedTotal.toFixed(1)}</strong> / ${stats.maxTotalMarks} Marks
+                </span>
+              </div>
+            </div>
+
+            <!-- Progress Track -->
+            <div class="w-full bg-zinc-200 dark:bg-white/[0.06] h-1.5 rounded-sm mt-3 overflow-hidden">
+              <div class="${barColor} h-full transition-all duration-500" style="width: ${barWidth}%"></div>
+            </div>
+
+            <!-- UVAS Separate Pass Warning -->
+            ${(stats.theoryRisk || stats.pracRisk) ? `
+              <div class="mt-3 text-[11px] font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/30 px-3 py-1.5 rounded-sm flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-rose-500"></i>
+                <span>UVAS Pass Threshold Alert: Below 40% minimum required in ${stats.theoryRisk ? 'Theory' : ''}${stats.theoryRisk && stats.pracRisk ? ' & ' : ''}${stats.pracRisk ? 'Practical' : ''}.</span>
+              </div>
+            ` : ''}
+
+            <!-- 4 Assessment Component Pills -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3.5">
+              ${formatPill('Evaluations', stats.evalStats, stats.maxEval)}
+              ${formatPill('Mid-Term', stats.midStats, stats.maxMid)}
+              ${formatPill('Final Exam', stats.finalStats, stats.maxFinal)}
+              ${formatPill('Practical', stats.pracStats, stats.maxPrac)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMatrixTable() {
+      const tbody = document.getElementById('matrix-table-body');
+      tbody.innerHTML = state.courses.map(course => {
+        const s = calculateCourseStats(course);
+        const g = getUVASGrade(s.runningPercentage);
+        const fmtCell = (earned, max, stat) => stat.pct !== null
+          ? `<span class="font-bold text-zinc-900 dark:text-white">${earned.toFixed(1)}</span><span class="text-xs text-zinc-400">/${max}</span>`
+          : `<span class="text-xs text-zinc-500">— / ${max}</span>`;
+
+        return `
+          <tr class="hover:bg-zinc-50 dark:hover:bg-white/[0.02] transition">
+            <td class="py-3 px-4">
+              <div class="font-bold text-zinc-900 dark:text-white">${course.name}</div>
+              <div class="text-[11px] font-medium text-zinc-500">${course.code} • Max ${s.maxTotalMarks} Marks</div>
+            </td>
+            <td class="py-3 px-3 text-center font-bold">${s.totalCr}(${course.thCr}-${course.prCr})</td>
+            <td class="py-3 px-3 text-center">${fmtCell(s.earnedEval, s.maxEval, s.evalStats)}</td>
+            <td class="py-3 px-3 text-center">${fmtCell(s.earnedMid, s.maxMid, s.midStats)}</td>
+            <td class="py-3 px-3 text-center">${fmtCell(s.earnedFinal, s.maxFinal, s.finalStats)}</td>
+            <td class="py-3 px-3 text-center">${course.prCr > 0 ? fmtCell(s.earnedPrac, s.maxPrac, s.pracStats) : '<span class="text-xs text-zinc-500">N/A</span>'}</td>
+            <td class="py-3 px-3 text-center font-bold text-zinc-900 dark:text-white">${s.runningPercentage !== null ? s.runningPercentage.toFixed(1) + '%' : '—'}</td>
+            <td class="py-3 px-4 text-center font-bold ${g.color}">${s.runningPercentage !== null ? `${g.grade} (${g.gp.toFixed(2)})` : '—'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAnalytics() {
+      const barsEl = document.getElementById('analytics-bars');
+      const summaryEl = document.getElementById('analytics-summary-box');
+
+      let totalQP = 0;
+      let totalCr = 0;
+
+      barsEl.innerHTML = state.courses.map(course => {
+        const s = calculateCourseStats(course);
+        const pct = s.runningPercentage;
+        const width = pct !== null ? Math.min(100, pct) : 0;
+        const g = getUVASGrade(pct);
+
+        if (pct !== null) {
+          const gp = (s.theoryRisk || s.pracRisk) ? 0 : g.gp;
+          totalQP += gp * s.totalCr;
+          totalCr += s.totalCr;
+        }
+
+        const colorClass = pct === null ? 'bg-zinc-600' : pct >= 80 ? 'bg-emerald-500' : pct >= 60 ? 'bg-sky-500' : pct >= 40 ? 'bg-amber-500' : 'bg-rose-500';
+
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-bold text-zinc-800 dark:text-zinc-200 truncate pr-2">${course.code} — ${course.name}</span>
+              <span class="font-bold ${g.color} whitespace-nowrap">${pct !== null ? `${pct.toFixed(1)}% (${g.grade})` : 'Unscored'}</span>
+            </div>
+            <div class="w-full h-2 bg-zinc-200 dark:bg-white/[0.06] rounded-sm overflow-hidden relative">
+              <div class="${colorClass} h-full transition-all duration-500" style="width: ${width}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (totalCr > 0) {
+        const gpa = (totalQP / totalCr).toFixed(2);
+        summaryEl.innerHTML = `<strong>Quality Points Earned:</strong> ${totalQP.toFixed(2)} across ${totalCr} attempted credit hours.<br><strong>Projected SGPA:</strong> <span class="text-emerald-500 font-bold">${gpa} / 4.00</span>.`;
+      } else {
+        summaryEl.textContent = 'Log marks in any subject to inspect your live GPA quality-point breakdown.';
+      }
+    }
+
+    function renderLogbook() {
+      const listEl = document.getElementById('logbook-list');
+      const courseFilter = document.getElementById('filter-course').value;
+      const catFilter = document.getElementById('filter-category').value;
+
+      const filtered = state.logs
+        .filter(l => courseFilter === 'ALL' || l.courseId === courseFilter)
+        .filter(l => catFilter === 'ALL' || l.category === catFilter)
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4 bg-zinc-50 dark:bg-[#040406] rounded-md border border-dashed border-zinc-300 dark:border-white/[0.1]">
+            <div class="w-10 h-10 rounded-sm bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto mb-2.5">
+              <i class="fa-solid fa-folder-open text-lg"></i>
+            </div>
+            <p class="text-xs font-bold uppercase tracking-wide text-zinc-700 dark:text-zinc-200">No Assessment Entries Found</p>
+            <p class="text-[11px] text-zinc-500 mt-1">Record your quizzes, assignments, mid-terms, or practical marks in the Study & GPA Workspace.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const catMeta = {
+        evaluation: { label: 'Evaluation', badge: 'bg-sky-500/10 text-sky-700 border-sky-500/30 dark:text-sky-300' },
+        mid: { label: 'Mid-Term', badge: 'bg-amber-500/10 text-amber-700 border-amber-500/30 dark:text-amber-300' },
+        final: { label: 'Final Exam', badge: 'bg-rose-500/10 text-rose-700 border-rose-500/30 dark:text-rose-300' },
+        practical: { label: 'Practical', badge: 'bg-violet-500/10 text-violet-700 border-violet-500/30 dark:text-violet-300' }
+      };
+
+      listEl.innerHTML = filtered.map(log => {
+        const course = state.courses.find(c => c.id === log.courseId) || { code: log.courseId, name: 'Unknown Course' };
+        const meta = catMeta[log.category] || catMeta.evaluation;
+        const pct = ((log.obtained / log.total) * 100).toFixed(1);
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-md bg-zinc-50 dark:bg-[#040406] border border-zinc-200 dark:border-white/[0.08] hover:border-emerald-500/40 transition">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-zinc-900 dark:bg-white/[0.06] text-amber-400 border border-zinc-700 dark:border-white/[0.1]">${course.code}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm border ${meta.badge}">${meta.label}</span>
+                <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Week ${log.week} • ${log.date}</span>
+              </div>
+              <h5 class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white">${log.title}</h5>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-200 dark:border-white/[0.06]">
+              <div class="text-left sm:text-right">
+                <div class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white">${log.obtained} / ${log.total} <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">(${pct}%)</span></div>
+              </div>
+              <button onclick="deleteLog('${log.id}')" class="w-7 h-7 flex items-center justify-center text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-sm transition" title="Delete Entry">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.setCurrentWeek = function(weekNum) {
+      state.currentWeek = Number(weekNum);
+      document.getElementById('week-slider').value = state.currentWeek;
+      document.getElementById('input-week').value = state.currentWeek;
+      saveState();
+      renderTimeline();
+      renderKPIs();
+    };
+
+    window.deleteLog = function(logId) {
+      state.logs = state.logs.filter(l => l.id !== logId);
+      saveState();
+      renderAll();
+      showToast('Assessment entry removed', 'info');
+    };
+
+    function bindEvents() {
+      ['student-name', 'student-reg', 'student-session', 'student-section'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          state.student = {
+            name: document.getElementById('student-name').value,
+            regNo: document.getElementById('student-reg').value,
+            session: document.getElementById('student-session').value,
+            section: document.getElementById('student-section').value
+          };
+          saveState();
+        });
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        applyTheme();
+        saveState();
+      });
+
+      document.getElementById('week-slider').addEventListener('input', (e) => {
+        window.setCurrentWeek(e.target.value);
+      });
+
+      const updatePreview = () => {
+        const obt = parseFloat(document.getElementById('input-obtained').value);
+        const tot = parseFloat(document.getElementById('input-total').value);
+        const previewEl = document.getElementById('preview-percent');
+        if (!isNaN(obt) && !isNaN(tot) && tot > 0 && obt >= 0) {
+          const pct = (obt / tot) * 100;
+          const grade = getUVASGrade(pct);
+          previewEl.textContent = `${pct.toFixed(1)}% • Grade ${grade.grade} (${grade.gp.toFixed(2)} GP)`;
+        } else {
+          previewEl.textContent = '—';
+        }
+      };
+      document.getElementById('input-obtained').addEventListener('input', updatePreview);
+      document.getElementById('input-total').addEventListener('input', updatePreview);
+
+      document.getElementById('entry-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const obtained = parseFloat(document.getElementById('input-obtained').value);
+        const total = parseFloat(document.getElementById('input-total').value);
+
+        if (obtained > total) {
+          showToast('Obtained marks cannot exceed Max Marks!', 'error');
+          return;
+        }
+
+        const newLog = {
+          id: 'log_' + Date.now(),
+          courseId: document.getElementById('input-course').value,
+          category: document.getElementById('input-category').value,
+          week: Number(document.getElementById('input-week').value),
+          title: document.getElementById('input-title').value.trim(),
+          obtained,
+          total,
+          date: document.getElementById('input-date').value
+        };
+
+        state.logs.push(newLog);
+        saveState();
+        renderAll();
+
+        document.getElementById('input-title').value = '';
+        document.getElementById('input-obtained').value = '';
+        document.getElementById('preview-percent').textContent = '—';
+        showToast('Score saved and UVAS GPA updated!');
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('bg-white', 'dark:bg-emerald-600', 'text-zinc-900', 'dark:text-white', 'shadow-sm');
+            b.classList.add('text-zinc-600', 'dark:text-zinc-400');
+          });
+          btn.classList.add('bg-white', 'dark:bg-emerald-600', 'text-zinc-900', 'dark:text-white', 'shadow-sm');
+          btn.classList.remove('text-zinc-600', 'dark:text-zinc-400');
+
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-content').forEach(tc => tc.classList.add('hidden'));
+          document.getElementById(target).classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('filter-course').addEventListener('change', renderLogbook);
+      document.getElementById('filter-category').addEventListener('change', renderLogbook);
+
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        state.logs = [];
+        saveState();
+        renderAll();
+        showToast('All assessment entries cleared.', 'info');
+      });
+
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        state.courses = [...DEFAULT_COURSES];
+        state.logs = [...SAMPLE_LOGS];
+        state.currentWeek = 9;
+        saveState();
+        populateFormSelects();
+        renderAll();
+        showToast('Loaded UVAS DVM 1st Semester sample preview!');
+      });
+
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const pct = document.getElementById('kpi-percentage').textContent;
+        const sgpa = document.getElementById('kpi-sgpa').textContent;
+        const week = document.getElementById('kpi-week-label').textContent;
+        const sName = state.student.name ? state.student.name : 'Not Specified';
+        const sReg = state.student.regNo ? state.student.regNo : 'Not Specified';
+        const sSession = state.student.session ? state.student.session : 'DVM 1st Semester';
+        const sSection = state.student.section ? ` (${state.student.section})` : '';
+
+        let reportLines = [
+          `UVAS LAHORE • DVM 1ST SEMESTER ACADEMIC REPORT (${week.toUpperCase()})`,
+          `Student: ${sName} | Reg No: ${sReg} | Session: ${sSession}${sSection}`,
+          `Cumulative Percentage: ${pct} | Calculated SGPA: ${sgpa} / 4.00`,
+          `==================================================================`
+        ];
+
+        state.courses.forEach(c => {
+          const s = calculateCourseStats(c);
+          const pStr = s.runningPercentage !== null ? `${s.runningPercentage.toFixed(1)}% (${getUVASGrade(s.runningPercentage).grade})` : 'Unscored';
+          reportLines.push(`${c.code} — ${c.name}: ${pStr}`);
+        });
+
+        const textArea = document.createElement('textarea');
+        textArea.value = reportLines.join('\n');
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Academic transcript copied to clipboard!');
+        } catch (err) {
+          showToast('Could not copy transcript.', 'error');
+        }
+        document.body.removeChild(textArea);
+      });
+
+      const modal = document.getElementById('course-modal');
+      document.getElementById('btn-add-custom-course').addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('close-course-modal').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('cancel-course-modal').addEventListener('click', () => modal.classList.add('hidden'));
+
+      const publishBtn = document.getElementById('btn-publish-public');
+      if (publishBtn) {
+        publishBtn.addEventListener('click', publishReportToPublic);
+      }
+
+      document.getElementById('custom-course-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('new-course-code').value.trim().toUpperCase();
+        const name = document.getElementById('new-course-name').value.trim();
+        const thCr = parseInt(document.getElementById('new-course-th').value, 10) || 0;
+        const prCr = parseInt(document.getElementById('new-course-pr').value, 10) || 0;
+
+        if (thCr + prCr <= 0) {
+          showToast('Course must have at least 1 credit hour.', 'error');
+          return;
+        }
+
+        state.courses.push({
+          id: code + '_' + Date.now(),
+          code,
+          name,
+          thCr,
+          prCr
+        });
+
+        saveState();
+        populateFormSelects();
+        renderAll();
+        modal.classList.add('hidden');
+        e.target.reset();
+        showToast(`Added ${code} to your 1st semester subjects!`);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
